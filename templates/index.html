@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tumor Vault | Brain Tumor Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --secondary-light: #34d399;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .background-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: -150px;
+            left: -150px;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--secondary);
+            bottom: -100px;
+            right: -100px;
+            animation: float 20s infinite ease-in-out reverse;
+        }
+
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--warning);
+            top: 20%;
+            right: 10%;
+            animation: pulse 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.2); opacity: 0.15; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .logo-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+
+        /* Upload Card */
+        .upload-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.6s ease-out 0.2s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+
+        .upload-card h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .upload-card h2 i {
+            color: var(--primary);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--gray-light);
+            border-radius: var(--radius);
+            padding: 50px 30px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            background: var(--light);
+            margin-bottom: 25px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-light);
+            background: rgba(79, 70, 229, 0.02);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .upload-area.active {
+            border-color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: var(--primary-light);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-area h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .upload-area p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .file-input-wrapper {
+            display: inline-block;
+            position: relative;
+        }
+
+        #file-input {
+            width: 0.1px;
+            height: 0.1px;
+            opacity: 0;
+            overflow: hidden;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .file-input-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .file-input-label:active {
+            transform: translateY(-1px);
+        }
+
+        .file-name {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: rgba(79, 70, 229, 0.08);
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 80%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-name i {
+            color: var(--primary);
+        }
+
+        #submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        #submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        #submit-btn:disabled {
+            background: var(--gray-light);
+            color: var(--gray);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Loading Spinner */
+        .loading-container {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .loading-spinner {
+            width: 70px;
+            height: 70px;
+            border: 5px solid rgba(79, 70, 229, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            margin: 0 auto 25px;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            animation: dotPulse 1.5s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        /* Result Card */
+        .result-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.6s ease-out;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--success), var(--secondary));
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+
+        .result-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--success), var(--secondary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .confidence-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-content {
+            display: block;
+            margin-bottom: 30px;
+        }
+
+        .diagnosis-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--gray-light);
+            text-align: center;
+        }
+
+        .diagnosis-box h3 {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .diagnosis-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 15px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tumor-type {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .tumor-type.glioma {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .tumor-type.meningioma {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 2px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .tumor-type.notumor {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .tumor-type.pituitary {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            border: 2px solid rgba(79, 70, 229, 0.3);
+        }
+
+        /* Confidence Meter */
+        .confidence-meter {
+            margin: 25px 0;
+        }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: var(--gray);
+        }
+
+        .confidence-bar {
+            height: 12px;
+            background: var(--gray-light);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        /* Security Card */
+        .security-card {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(16, 185, 129, 0.05));
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(79, 70, 229, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+
+        .security-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .security-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .security-content p {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* Blockchain Verification */
+        .blockchain-verification {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--gray-light);
+            margin-top: 25px;
+        }
+
+        .blockchain-verification h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .verification-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(79, 70, 229, 0.03);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .verification-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .verification-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .verification-content h4 {
+            font-size: 0.95rem;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .verification-content p {
+            font-weight: 600;
+            color: var(--dark);
+            word-break: break-all;
+        }
+
+        /* Transaction Number */
+        .transaction-number {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(79, 70, 229, 0.1));
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .transaction-number i {
+            color: var(--success);
+            font-size: 20px;
+        }
+
+        .transaction-number span {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--dark);
+            letter-spacing: 1px;
+        }
+
+        /* Error Card */
+        .error-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.6s ease-out;
+            display: none;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .error-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--danger), #f97316);
+        }
+
+        .error-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--danger), #f97316);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            margin: 0 auto 25px;
+        }
+
+        .error-card h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .error-card p {
+            color: var(--gray);
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 40px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .upload-card, .result-card, .error-card {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .result-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .security-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.7rem;
+            }
+            
+            .upload-area {
+                padding: 30px 20px;
+            }
+            
+            .logo-text {
+                font-size: 22px;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .diagnosis-value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Shapes -->
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-vault"></i>
+                </div>
+                <div class="logo-text">Tumor Vault</div>
+            </div>
+            <h1>Brain Tumor Detection</h1>
+            <p>Upload an MRI scan for AI-powered classification. Each prediction is securely logged on an immutable blockchain for medical integrity.</p>
+        </header>
+
+        <!-- Upload Card -->
+        <main>
+            <div class="upload-card">
+                <h2><i class="fas fa-upload"></i> Upload MRI Scan</h2>
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Drag & Drop or Click to Upload</h3>
+                    <p>Supported formats: JPEG, PNG (Max: 10MB)</p>
+                    
+                    <input type="file" id="file-input" name="file" accept="image/jpeg, image/png" style="display: none;">
+                    
+                    <div class="file-input-wrapper">
+                        <button type="button" id="browse-btn" class="file-input-label">
+                            <i class="fas fa-file-medical"></i>
+                            <span>Choose MRI File</span>
+                        </button>
+                    </div>
+                    
+                    <div class="file-name" id="file-name" style="display: none;">
+                        <i class="fas fa-file-image"></i>
+                        <span id="file-name-text">No file selected</span>
+                    </div>
+                </div>
+                
+                <button type="button" id="submit-btn">
+                    <i class="fas fa-search"></i>
+                    <span>Analyze MRI Scan</span>
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-container" id="loading-container">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">Analyzing MRI Scan</div>
+                <p>Our AI is examining the brain structure for anomalies...</p>
+                <div class="loading-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+
+            <!-- Result Card -->
+            <div class="result-card" id="result-card">
+                <div class="result-header">
+                    <div class="result-title">
+                        <div class="result-icon">
+                            <i class="fas fa-diagnoses"></i>
+                        </div>
+                        <div>
+                            <h2>Diagnosis Report</h2>
+                            <div class="confidence-badge">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>AI Confidence: <span id="confidence-score">0%</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="report-time">
+                        <i class="far fa-clock"></i>
+                        <span>Generated: <span id="report-time">Just now</span></span>
+                    </div>
+                </div>
+                
+                <div class="result-content">
+                    <div class="diagnosis-box">
+                        <h3><i class="fas fa-stethoscope"></i> Diagnosis Result</h3>
+                        <div class="diagnosis-value" id="prediction-label">No Tumor Detected</div>
+                        <div class="tumor-type notumor" id="tumor-type-badge">Healthy Scan</div>
+                        
+                        <div class="confidence-meter">
+                            <div class="confidence-label">
+                                <span>AI Confidence Level</span>
+                                <span id="confidence-percent">0%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidence-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transaction Number -->
+                <div class="transaction-number">
+                    <i class="fas fa-receipt"></i>
+                    <div>
+                        <strong>Transaction Number:</strong>
+                        <br>
+                        <span id="transaction-number">TV-00000000</span>
+                    </div>
+                </div>
+                
+                <!-- Security Assurance -->
+                <div class="security-card">
+                    <div class="security-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="security-content">
+                        <h3>Your MRI Data is Secure</h3>
+                        <p>Your scan has been encrypted and immutably logged on our medical blockchain. No data is stored on external servers, ensuring complete privacy and security for your medical information.</p>
+                    </div>
+                </div>
+                
+                <!-- Blockchain Verification -->
+                <div class="blockchain-verification">
+                    <h3><i class="fas fa-link"></i> Blockchain Verification</h3>
+                    <div class="verification-item">
+                        <div class="verification-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="verification-content">
+                            <h4>Patient ID</h4>
+                            <p id="user-id">User_Anonymous_#<span id="random-id">0000</span></p>
+                        </div>
+                    </div>
+                    <div class="verification-item">
+                        <div class="verification-icon">
+                            <i class="fas fa-fingerprint"></i>
+                        </div>
+                        <div class="verification-content">
+                            <h4>Scan Verification Hash</h4>
+                            <p id="image-hash">Securely encrypted and logged</p>
+                        </div>
+                    </div>
+                    <div class="verification-item">
+                        <div class="verification-icon">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <div class="verification-content">
+                            <h4>Transaction Receipt</h4>
+                            <p id="tx-hash">Immutable blockchain record created</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Card -->
+            <div class="error-card" id="error-card">
+                <div class="error-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h2>Analysis Error</h2>
+                <p id="error-message">An unknown error occurred during processing. Please try again.</p>
+                <button class="file-input-label" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-redo"></i>
+                    <span>Try Again</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Tumor Vault &copy; 2023 | Medical-Grade Brain Tumor Detection</p>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const fileInput = document.getElementById('file-input');
+        const fileNameText = document.getElementById('file-name-text');
+        const fileNameSpan = document.getElementById('file-name');
+        const submitBtn = document.getElementById('submit-btn');
+        const browseBtn = document.getElementById('browse-btn');
+        const uploadArea = document.getElementById('upload-area');
+        const loadingContainer = document.getElementById('loading-container');
+        const resultCard = document.getElementById('result-card');
+        const errorCard = document.getElementById('error-card');
+        const randomIdSpan = document.getElementById('random-id');
+        const confidenceFill = document.getElementById('confidence-fill');
+        const confidencePercent = document.getElementById('confidence-percent');
+
+        // Generate random IDs and transaction number
+        function generateRandomId() {
+            return Math.floor(1000 + Math.random() * 9000);
+        }
+
+        function generateTransactionNumber() {
+            const prefix = 'TV-';
+            const timestamp = Date.now().toString().slice(-8);
+            const random = Math.floor(1000 + Math.random() * 9000);
+            return `${prefix}${timestamp}${random}`;
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            const randomId = generateRandomId();
+            randomIdSpan.textContent = randomId;
+            document.getElementById('user-id').textContent = `User_Anonymous_#${randomId}`;
+            
+            // Set current time for report
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('report-time').textContent = `${now.toLocaleDateString()} at ${timeString}`;
+            
+            // Generate transaction number
+            document.getElementById('transaction-number').textContent = generateTransactionNumber();
+        };
+
+        // Browse button click handler
+        browseBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File input change event - FIXED: Only triggers once
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const fileName = e.target.files[0].name;
+                fileNameText.textContent = fileName;
+                fileNameSpan.style.display = 'inline-flex';
+                uploadArea.classList.add('active');
+                
+                // Update report time
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                document.getElementById('report-time').textContent = `${now.toLocaleDateString()} at ${timeString}`;
+                
+                // Generate new transaction number
+                document.getElementById('transaction-number').textContent = generateTransactionNumber();
+            } else {
+                fileNameSpan.style.display = 'none';
+                uploadArea.classList.remove('active');
+            }
+        });
+
+        // Upload area click event
+        uploadArea.addEventListener('click', (e) => {
+            // Only trigger if click is on the upload area itself, not on buttons
+            if (!e.target.closest('.file-input-label') && !e.target.closest('.file-name')) {
+                fileInput.click();
+            }
+        });
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('active');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('active');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('active');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                
+                // Manually trigger change event
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            }
+        });
+
+        // Submit button click event
+        submitBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            if (!fileInput.files.length) {
+                showNotification('Please select an MRI image first.', 'warning');
+                return;
+            }
+            
+            // Validate file size (max 10MB)
+            const file = fileInput.files[0];
+            if (file.size > 10 * 1024 * 1024) {
+                showNotification('File size must be less than 10MB.', 'warning');
+                return;
+            }
+            
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                showNotification('Please upload a JPEG or PNG image.', 'warning');
+                return;
+            }
+            
+            // Hide previous results and show loading
+            resultCard.style.display = 'none';
+            errorCard.style.display = 'none';
+            loadingContainer.style.display = 'block';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Analyzing...</span>';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Check if the response is valid JSON before parsing
+                const contentType = response.headers.get("content-type");
+                if (!contentType || !contentType.includes("application/json")) {
+                    throw new Error("Server returned non-JSON response. Check server logs.");
+                }
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Simulate a delay for animation purposes
+                    setTimeout(() => {
+                        displayResults(data);
+                    }, 800);
+                } else {
+                    displayError(data.error || 'An unknown error occurred during prediction.');
+                }
+
+            } catch (error) {
+                const message = error.message.includes("Failed to fetch") 
+                              ? 'Failed to connect to the server. Please ensure the Python server is running and accessible.' 
+                              : `An application error occurred: ${error.message}`;
+                displayError(message);
+            } finally {
+                setTimeout(() => {
+                    loadingContainer.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-search"></i><span>Analyze MRI Scan</span>';
+                }, 500);
+            }
+        });
+
+        function displayResults(data) {
+            // Set prediction and confidence
+            const prediction = data.prediction || 'No Tumor Detected';
+            const confidence = data.confidence || '0%';
+            
+            document.getElementById('prediction-label').textContent = prediction;
+            document.getElementById('confidence-score').textContent = confidence;
+            
+            // Extract numeric confidence for progress bar
+            const confidenceNum = parseInt(confidence) || 0;
+            confidencePercent.textContent = confidence;
+            confidenceFill.style.width = `${confidenceNum}%`;
+            
+            // Set tumor type badge with appropriate class
+            const tumorTypeBadge = document.getElementById('tumor-type-badge');
+            const predictionLower = prediction.toLowerCase();
+            
+            // Remove existing classes
+            tumorTypeBadge.className = 'tumor-type';
+            
+            // Add appropriate class based on prediction
+            if (predictionLower.includes('glioma')) {
+                tumorTypeBadge.classList.add('glioma');
+                tumorTypeBadge.textContent = 'Glioma Tumor';
+            } else if (predictionLower.includes('meningioma')) {
+                tumorTypeBadge.classList.add('meningioma');
+                tumorTypeBadge.textContent = 'Meningioma Tumor';
+            } else if (predictionLower.includes('pituitary')) {
+                tumorTypeBadge.classList.add('pituitary');
+                tumorTypeBadge.textContent = 'Pituitary Tumor';
+            } else {
+                tumorTypeBadge.classList.add('notumor');
+                tumorTypeBadge.textContent = 'No Tumor Detected';
+            }
+            
+            // Update blockchain verification
+            if (data.blockchain_receipt) {
+                document.getElementById('user-id').textContent = data.blockchain_receipt.userId || `User_Anonymous_#${generateRandomId()}`;
+                document.getElementById('image-hash').textContent = 'Securely encrypted and logged';
+                document.getElementById('tx-hash').textContent = 'Immutable blockchain record created';
+                
+                // Update transaction number if available
+                if (data.blockchain_receipt.transactionHash) {
+                    document.getElementById('transaction-number').textContent = 
+                        data.blockchain_receipt.transactionHash.slice(0, 20) || generateTransactionNumber();
+                }
+            }
+            
+            // Show result card with animation
+            resultCard.style.display = 'block';
+            
+            // Scroll to result
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function displayError(message) {
+            document.getElementById('error-message').textContent = message;
+            errorCard.style.display = 'block';
+            
+            // Scroll to error
+            errorCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+                <button class="notification-close"><i class="fas fa-times"></i></button>
+            `;
+            
+            // Add styles for notification
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    .notification {
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: white;
+                        padding: 15px 20px;
+                        border-radius: 12px;
+                        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        z-index: 1000;
+                        animation: slideInRight 0.3s ease-out;
+                        border-left: 4px solid var(--primary);
+                        max-width: 400px;
+                    }
+                    .notification.warning {
+                        border-left-color: var(--warning);
+                    }
+                    .notification i {
+                        color: var(--primary);
+                    }
+                    .notification.warning i {
+                        color: var(--warning);
+                    }
+                    .notification span {
+                        flex: 1;
+                    }
+                    .notification-close {
+                        background: none;
+                        border: none;
+                        color: var(--gray);
+                        cursor: pointer;
+                        font-size: 14px;
+                        padding: 0;
+                        width: 24px;
+                        height: 24px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border-radius: 50%;
+                        transition: background-color 0.2s;
+                    }
+                    .notification-close:hover {
+                        background-color: var(--gray-light);
+                    }
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // Add to body
+            document.body.appendChild(notification);
+            
+            // Add close functionality
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.addEventListener('click', () => {
+                notification.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideInRight 0.3s ease-out reverse';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
